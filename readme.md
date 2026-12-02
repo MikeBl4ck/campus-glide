@@ -6,9 +6,9 @@
 
 _Built for Southern University and A&M College · Fall 2026_
 
-![HTML5]
-![CSS3]
-![JavaScript]
+[HTML5]
+[CSS3]
+[JavaScript]
 
 </div>
 
