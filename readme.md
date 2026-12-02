@@ -6,9 +6,9 @@
 
 _Built for Southern University and A&M College · Fall 2026_
 
-![HTML5](https://shields.io)
-![CSS3](https://shields.io)
-![JavaScript](https://shields.io)
+![HTML5]
+![CSS3]
+![JavaScript]
 
 </div>
 
