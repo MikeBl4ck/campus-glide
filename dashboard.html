@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus-Glide | Student Resources</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="dark-theme">
+
+  <section id="dashboard-view" class="app-shell">
+    <header class="top-nav">
+      <div class="nav-brand">
+        <div class="logo-badge custom-crest" title="Southern University & A&M College">
+  <svg viewBox="0 0 64 64" width="38" height="38" fill="none" xmlns="http://w3.org">
+    <!-- Outer Shield / Crest -->
+    <path d="M32 4L54 12V30C54 44.5 44.5 55.2 32 60C19.5 55.2 10 44.5 10 30V12L32 4Z" fill="#0B132B" stroke="#F2C94C" stroke-width="3"/>
+    <!-- Inner Columbia Blue Accent Ring -->
+    <path d="M32 9L49 15.5V30C49 41.8 41.5 50.6 32 54.6C22.5 50.6 15 41.8 15 30V15.5L32 9Z" fill="#1D3557"/>
+    <!-- Bold Gold "SU" Monogram -->
+    <text x="32" y="36" text-anchor="middle" fill="#F2C94C" font-family="Georgia, serif" font-weight="900" font-size="20" letter-spacing="1">SU</text>
+    <!-- Three Jaguar Scratch / Claw Accents at Bottom -->
+    <path d="M25 43L27 48M32 44L32 50M39 43L37 48" stroke="#7CC0F5" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>
+</div>
+        <div>
+          <strong>Campus Glide</strong>
+          <span>SOUTHERN UNIVERSITY</span>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button id="theme-toggle" type="button" class="pill-btn">☀ Theme</button>
+        <div class="user-badge" id="dash-user-badge">MB · Michael Black</div>
+        <button id="logout-btn" type="button" class="secondary-btn small">Sign Out</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="welcome-banner">
+        <div>
+          <span class="eyebrow">STUDENT RESOURCES</span>
+          <h1 id="dash-greeting">Good afternoon, Michael Black.</h1>
+          <p class="subtitle">One sign-in. Every Southern resource.</p>
+        </div>
+        <div class="status-indicator">
+          <span class="dot green"></span> All systems operational · Fall 2026
+        </div>
+      </div>
+
+      <div class="app-grid">
+        <div class="app-card active-app" data-app="Campus Glide">
+          <div class="card-top">
+            <div class="app-icon blue">🚗</div>
+            <span class="status-dot active"></span>
+          </div>
+          <h3>Parking Portal</h3>
+          <p>Reservations & Lot Queue</p>
+          <span class="card-arrow">Launch →</span>
+        </div>
+
+        <div class="app-card coming-soon" data-app="My Schedule">
+          <div class="card-top">
+            <div class="app-icon teal">📅</div>
+            <span class="badge-soon">Coming Soon</span>
+          </div>
+          <h3>My Schedule</h3>
+          <p>Classes & Calendar</p>
+        </div>
+
+        <div class="app-card coming-soon" data-app="Health Portal">
+          <div class="card-top">
+            <div class="app-icon purple">📍</div>
+            <span class="badge-soon">Coming Soon</span>
+          </div>
+          <h3>Health Portal</h3>
+          <p>Student Health Services</p>
+        </div>
+
+        <div class="app-card coming-soon" data-app="Financial Aid">
+          <div class="card-top">
+            <div class="app-icon green">💲</div>
+            <span class="badge-soon">Coming Soon</span>
+          </div>
+          <h3>Financial Aid</h3>
+          <p>Scholarships & Funding</p>
+        </div>
+
+        <div class="app-card coming-soon" data-app="Jaguar Learn">
+          <div class="card-top">
+            <div class="app-icon indigo">📘</div>
+            <span class="badge-soon">Coming Soon</span>
+          </div>
+          <h3>Jaguar Learn</h3>
+          <p>Course Management</p>
+        </div>
+
+        <div class="app-card coming-soon" data-app="SU Library">
+          <div class="card-top">
+            <div class="app-icon orange">📚</div>
+            <span class="badge-soon">Coming Soon</span>
+          </div>
+          <h3>SU Library</h3>
+          <p>Research & Resources</p>
+        </div>
+      </div>
+      <p id="app-selection-msg" class="feedback-msg"></p>
+    </main>
+
+    <!-- Team Brake-Through Credits Footer -->
+    <footer class="team-footer">
+      <div class="footer-content">
+        <div class="team-brand">
+          <span class="team-pill">TEAM BRAKE-THROUGH</span>
+          <span class="subtitle">Campus Glide · Fall 2026</span>
+        </div>
+        <div class="team-members">
+          <span><strong>Michael Black</strong> (Leader / Innovator)</span>
+          <span>•</span>
+          <span><strong>Trinity Authurs</strong> (Peacekeeper / Organizer)</span>
+          <span>•</span>
+          <span><strong>Jasmine Myles</strong> (Innovator / Organizer)</span>
+        </div>
+      </div>
+    </footer>
+  </section>
+
+  <script src="js/database.js"></script>
+  <script src="js/processor.js"></script>
+  <script src="js/interface.js"></script>
+</body>
+</html>

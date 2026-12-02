@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus-Glide | Sign In</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="dark-theme">
+
+  <section id="auth-view" class="auth-container">
+    <div class="auth-left">
+      <div class="brand-header">
+        <div class="logo-badge custom-crest" title="Southern University & A&M College">
+  <svg viewBox="0 0 64 64" width="38" height="38" fill="none" xmlns="http://w3.org">
+    <!-- Outer Shield / Crest -->
+    <path d="M32 4L54 12V30C54 44.5 44.5 55.2 32 60C19.5 55.2 10 44.5 10 30V12L32 4Z" fill="#0B132B" stroke="#F2C94C" stroke-width="3"/>
+    <!-- Inner Columbia Blue Accent Ring -->
+    <path d="M32 9L49 15.5V30C49 41.8 41.5 50.6 32 54.6C22.5 50.6 15 41.8 15 30V15.5L32 9Z" fill="#1D3557"/>
+    <!-- Bold Gold "SU" Monogram -->
+    <text x="32" y="36" text-anchor="middle" fill="#F2C94C" font-family="Georgia, serif" font-weight="900" font-size="20" letter-spacing="1">SU</text>
+    <!-- Three Jaguar Scratch / Claw Accents at Bottom -->
+    <path d="M25 43L27 48M32 44L32 50M39 43L37 48" stroke="#7CC0F5" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>
+</div>
+        <div>
+          <h2>Campus Glide</h2>
+          <p class="subtitle">Southern University & A&M College</p>
+        </div>
+      </div>
+
+      <div class="hero-copy">
+        <h1>Everything<br />Southern.<br />One place.</h1>
+        <p>Your unified gateway to university services — from parking and courses to financial aid and health resources.</p>
+      </div>
+
+      <ul class="feature-preview-list">
+        <li><span class="pill-icon gold">🚗</span> Parking Portal — Centralized Lot Information</li>
+        <li><span class="pill-icon gold">📊</span> Real-Time Lot Capacity & Permit Tracking</li>
+        <li><span class="pill-icon gold">🎫</span> Instant Arrival Window Reservations</li>
+        <li><span class="pill-icon gold">🔔</span> Automated Lot Queue & Open-Spot Alerts</li>
+      </ul>
+
+      <div class="auth-footer">
+        <p>Built by Team:<strong> "Brake-Through"</strong> · Fall 2026</p>
+        <span>Michael Black · Trinity Authurs · Jasmine Myles</span>
+      </div>
+    </div>
+
+    <div class="auth-right">
+      <div class="top-controls" style="display: flex; gap: 0.6rem;">
+        <button id="reset-accounts-btn" type="button" class="pill-btn">Reset Demo Accounts</button>
+        <button id="theme-toggle" type="button" class="pill-btn">☀ Light</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="login-box" class="form-wrapper">
+        <h2>Welcome, Jaguar</h2>
+        <p class="form-sub">Sign in with your SU credentials to access Campus Glide.</p>
+
+        <form id="login-form">
+          <label for="login-id">SU ID / Username</label>
+          <input type="text" id="login-id" value="michael@subr.edu" placeholder="e.g. 20240482 or michael@subr.edu" required />
+
+          <label for="login-pwd">Password</label>
+          <input type="password" id="login-pwd" value="password123" placeholder="••••••••" required />
+
+          <div class="form-row">
+            <label class="checkbox-label">
+              <input type="checkbox" checked /> Keep me signed in
+            </label>
+            <a href="#" class="text-link">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="primary-btn">Sign In to Campus Glide</button>
+        </form>
+
+        <p class="switch-auth">
+          New to Campus Glide? <a href="#" id="show-register" class="text-link" onclick="document.getElementById('login-box').classList.add('hidden'); document.getElementById('register-box').classList.remove('hidden'); return false;">Register</a>
+        </p>
+        <p id="login-feedback" class="feedback-msg"></p>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="register-box" class="form-wrapper hidden">
+        <h2>Join the Jaguar community</h2>
+        <p class="form-sub">Set up your Campus Glide demo account.</p>
+
+        <form id="register-form">
+          <label for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" placeholder="e.g. Michael Black" required />
+
+          <label for="reg-id">University Email / SU ID</label>
+          <input type="text" id="reg-id" placeholder="e.g. michael@subr.edu" required />
+
+          <label for="reg-pwd">Password</label>
+          <input type="password" id="reg-pwd" placeholder="At least 4 characters" minlength="4" required />
+
+          <label for="reg-confirm">Confirm Password</label>
+          <input type="password" id="reg-confirm" placeholder="Re-enter password" required />
+
+          <label class="checkbox-label" style="margin-top: 1rem;">
+            <input type="checkbox" required /> I understand this is a prototype demo using simulated campus data.
+          </label>
+
+          <button type="submit" class="primary-btn">Create demo account</button>
+        </form>
+
+        <p class="switch-auth">
+          Already have an account? <a href="#" id="show-login" class="text-link" onclick="document.getElementById('register-box').classList.add('hidden'); document.getElementById('login-box').classList.remove('hidden'); return false;">Back to sign in</a>
+        </p>
+        <p id="register-feedback" class="feedback-msg"></p>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/database.js"></script>
+  <script src="js/processor.js"></script>
+  <script src="js/interface.js"></script>
+</body>
+</html>
