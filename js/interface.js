@@ -37,23 +37,21 @@ function playSound(type) {
     }
 
     if (type === "success") {
-      tone(523.25, 0, 0.14);      // C5
-      tone(659.25, 0.1, 0.22);    // E5
+      tone(523.25, 0, 0.14);
+      tone(659.25, 0.1, 0.22);
     } else if (type === "alert") {
-      tone(587.33, 0, 0.12);      // D5
-      tone(739.99, 0.1, 0.12);    // F#5
-      tone(880.00, 0.2, 0.32);    // A5
+      tone(587.33, 0, 0.12);
+      tone(739.99, 0.1, 0.12);
+      tone(880.00, 0.2, 0.32);
     } else if (type === "queue") {
-      tone(440.00, 0, 0.25);      // A4
+      tone(440.00, 0, 0.25);
     } else if (type === "click") {
       tone(600.00, 0, 0.08, "triangle", 0.05);
     } else if (type === "error") {
       tone(240.00, 0, 0.12, "triangle", 0.07);
       tone(190.00, 0.1, 0.18, "triangle", 0.07);
     }
-  } catch (err) {
-    // Ignore if browser blocks audio before user interaction
-  }
+  } catch (err) {}
 }
 
 // ==================== THEME PERSISTENCE & TOGGLE ====================
@@ -98,7 +96,7 @@ if (loginForm && registerForm) {
   if (localStorage.getItem("cg_signedOut") === "true") {
     const feedback = document.getElementById("login-feedback");
     feedback.style.color = "#2ecc71";
-    feedback.textContent = "You have been safely signed out of Campus Glide.";
+    feedback.textContent = "You have been safely signed out of Campus Glide";
     localStorage.removeItem("cg_signedOut");
   }
 
@@ -125,6 +123,7 @@ if (loginForm && registerForm) {
   registerForm.onsubmit = (e) => {
     e.preventDefault();
     const name = document.getElementById("reg-name").value.trim();
+    const suId = document.getElementById("reg-suid").value.trim().toUpperCase();
     const id = document.getElementById("reg-id").value.trim();
     const pwd = document.getElementById("reg-pwd").value;
     const confirmPwd = document.getElementById("reg-confirm").value;
@@ -137,11 +136,11 @@ if (loginForm && registerForm) {
       return;
     }
 
-    const accountCreated = processor.makeAccount(id, pwd, name);
-    if (accountCreated) {
+    const result = processor.makeAccount(id, pwd, name, suId);
+    if (result.ok) {
       playSound("success");
       feedback.style.color = "#2ecc71";
-      feedback.textContent = "Account created for " + name + "! Total accounts: " + db.users.length + ".";
+      feedback.textContent = "Account created for " + name + " (" + suId + ")! Switching to sign in...";
       registerForm.reset();
 
       setTimeout(() => {
@@ -150,11 +149,11 @@ if (loginForm && registerForm) {
         document.getElementById("login-id").value = id;
         document.getElementById("login-pwd").value = pwd;
         feedback.textContent = "";
-      }, 1000);
+      }, 1100);
     } else {
       playSound("error");
       feedback.style.color = "#e74c3c";
-      feedback.textContent = "User ID \"" + id + "\" already exists. Try a different email or ID.";
+      feedback.textContent = result.reason;
     }
   };
 
@@ -227,7 +226,8 @@ const queueForm = document.getElementById("queue-form");
 
 if (reservationForm && queueForm) {
   const user = JSON.parse(localStorage.getItem("cg_currentUser")) || db.users[0];
-  document.getElementById("glide-user-info").textContent = user.name + " · SU-ID: " + user.altId;
+  const activeUser = db.users.find((u) => u.id === user.id) || user;
+  document.getElementById("glide-user-info").textContent = activeUser.name + " · SU-ID: " + activeUser.altId;
 
   function updateQueueLotReadout() {
     const queueSelect = document.getElementById("queue-lot-select");
@@ -266,44 +266,75 @@ if (reservationForm && queueForm) {
   function renderReservations() {
     const listEl = document.getElementById("my-reservations-list");
     const countPill = document.getElementById("reservations-count-pill");
+    const reserveBtn = document.getElementById("reserve-submit-btn");
     if (!listEl || !countPill) return;
 
-    const userReservations = db.reservations.filter((r) => r.userId === user.id);
+    const userReservations = db.reservations.filter((r) => r.userId === activeUser.id);
     document.getElementById("stat-reserved").textContent = userReservations.length;
-    countPill.textContent = userReservations.length + " Active";
+    countPill.textContent = userReservations.length + " / 1 Active";
 
-    if (userReservations.length === 0) {
-      listEl.innerHTML = "<p class='subtitle' style='font-style: italic;'>No parking spaces reserved yet. Select a lot above to reserve a spot.</p>";
-      return;
+    if (reserveBtn) {
+      if (userReservations.length >= 1) {
+        reserveBtn.textContent = "1 Lot Reserved (Release Spot to Switch)";
+        reserveBtn.style.opacity = "0.65";
+      } else {
+        reserveBtn.textContent = "Check & Reserve Space";
+        reserveBtn.style.opacity = "1";
+      }
     }
 
     listEl.innerHTML = "";
+
+    if (userReservations.length === 0) {
+      const emptyMsg = document.createElement("p");
+      emptyMsg.className = "subtitle";
+      emptyMsg.style.fontStyle = "italic";
+      emptyMsg.textContent = "No parking spaces reserved yet. Select a lot above to reserve a spot (limit 1 lot per user).";
+      listEl.appendChild(emptyMsg);
+      return;
+    }
+
     userReservations.forEach((res) => {
       const item = document.createElement("div");
       item.className = "reservation-item";
-      item.innerHTML =
-        "<div class='reservation-meta'>" +
-        "<strong>" + res.lotName + " (" + res.lotCode + ")</strong>" +
-        "<span class='subtitle'>" + res.date + " · " + res.time + " · Plate: <strong>" + res.plate + "</strong></span>" +
-        "</div>" +
-        "<div class='reservation-tags'>" +
-        "<span class='status-pill green'>Confirmed · #" + res.id + "</span>" +
-        "<button type='button' class='secondary-btn small release-res-btn' data-id='" + res.id + "'>Release Spot</button>" +
-        "</div>";
-      listEl.appendChild(item);
-    });
 
-    document.querySelectorAll(".release-res-btn").forEach((btn) => {
-      btn.onclick = () => {
+      const meta = document.createElement("div");
+      meta.className = "reservation-meta";
+      const title = document.createElement("strong");
+      title.textContent = res.lotName + " (" + res.lotCode + ")";
+      const sub = document.createElement("span");
+      sub.className = "subtitle";
+      sub.textContent = res.date + " · " + res.time + " · Ticket #" + res.id;
+      meta.appendChild(title);
+      meta.appendChild(sub);
+
+      const tags = document.createElement("div");
+      tags.className = "reservation-tags";
+      const pill = document.createElement("span");
+      pill.className = "status-pill green";
+      pill.textContent = "Ticket #" + res.id;
+
+      const releaseBtn = document.createElement("button");
+      releaseBtn.type = "button";
+      releaseBtn.className = "secondary-btn small";
+      releaseBtn.textContent = "Release Spot";
+      releaseBtn.onclick = () => {
         playSound("error");
-        db.removeReservation(btn.dataset.id);
+        db.removeReservation(res.id);
+        document.getElementById("reservation-feedback").textContent = "";
         renderReservations();
         renderParkingLots();
       };
+
+      tags.appendChild(pill);
+      tags.appendChild(releaseBtn);
+      item.appendChild(meta);
+      item.appendChild(tags);
+      listEl.appendChild(item);
     });
   }
-
-  function renderParkingLots() {
+  
+function renderParkingLots() {
     const grid = document.getElementById("lot-cards-grid");
     const schematic = document.getElementById("campus-schematic");
     if (!grid || !schematic) return;
@@ -330,12 +361,26 @@ if (reservationForm && queueForm) {
         badgeClass = "amber";
       }
 
+      // 1. Build Schematic Badge Node
       const node = document.createElement("div");
       node.className = "map-node";
-      node.innerHTML =
-        "<div class='map-badge " + badgeClass + "'>" + lot.code + "</div>" +
-        "<strong>" + available + "sp</strong>" +
-        "<div class='subtitle' style='font-size:0.75rem'>" + lot.id + "</div>";
+
+      const badge = document.createElement("div");
+      badge.className = "map-badge " + badgeClass;
+      badge.textContent = lot.code;
+
+      const spotsStrong = document.createElement("strong");
+      spotsStrong.textContent = available + "sp";
+
+      const lotLabel = document.createElement("div");
+      lotLabel.className = "subtitle";
+      lotLabel.style.fontSize = "0.75rem";
+      lotLabel.textContent = lot.id;
+
+      node.appendChild(badge);
+      node.appendChild(spotsStrong);
+      node.appendChild(lotLabel);
+
       node.onclick = () => {
         playSound("click");
         document.getElementById("lot-select").value = lot.id;
@@ -344,137 +389,170 @@ if (reservationForm && queueForm) {
       };
       schematic.appendChild(node);
 
+      // 2. Build Live Lot Progress Card
       const card = document.createElement("div");
       card.className = "lot-card";
-      card.innerHTML =
-        "<div class='lot-card-top'>" +
-        "<div><strong>" + lot.name + "</strong><p class='subtitle'>" + lot.permit + " Permit Required</p></div>" +
-        "<span class='lot-code'>" + lot.code + "</span>" +
-        "</div>" +
-        "<div class='lot-metrics'><span>" + available + " available</span><span style='color:" + barColor + "'>" + pct + "%</span></div>" +
-        "<div class='progress-track'><div class='progress-fill' style='width:" + pct + "%; background:" + barColor + "'></div></div>" +
-        "<div class='lot-footer'><span>Total capacity: " + lot.capacity + "</span><span>Occupied: " + lot.occupied + "</span></div>";
+
+      const cardTop = document.createElement("div");
+      cardTop.className = "lot-card-top";
+
+      const titleGroup = document.createElement("div");
+      const titleStrong = document.createElement("strong");
+      titleStrong.textContent = lot.name;
+      const permitSub = document.createElement("p");
+      permitSub.className = "subtitle";
+      permitSub.textContent = lot.permit + " Permit Required";
+      titleGroup.appendChild(titleStrong);
+      titleGroup.appendChild(permitSub);
+
+      const codeSpan = document.createElement("span");
+      codeSpan.className = "lot-code";
+      codeSpan.textContent = lot.code;
+
+      cardTop.appendChild(titleGroup);
+      cardTop.appendChild(codeSpan);
+
+      const metricsRow = document.createElement("div");
+      metricsRow.className = "lot-metrics";
+      const availSpan = document.createElement("span");
+      availSpan.textContent = available + " available";
+      const pctSpan = document.createElement("span");
+      pctSpan.style.color = barColor;
+      pctSpan.textContent = pct + "%";
+      metricsRow.appendChild(availSpan);
+      metricsRow.appendChild(pctSpan);
+
+      const track = document.createElement("div");
+      track.className = "progress-track";
+      const fill = document.createElement("div");
+      fill.className = "progress-fill";
+      fill.style.width = pct + "%";
+      fill.style.background = barColor;
+      track.appendChild(fill);
+
+      const footerRow = document.createElement("div");
+      footerRow.className = "lot-footer";
+      const capSpan = document.createElement("span");
+      capSpan.textContent = "Total capacity: " + lot.capacity;
+      const occSpan = document.createElement("span");
+      occSpan.textContent = "Occupied: " + lot.occupied;
+      footerRow.appendChild(capSpan);
+      footerRow.appendChild(occSpan);
+
+      card.appendChild(cardTop);
+      card.appendChild(metricsRow);
+      card.appendChild(track);
+      card.appendChild(footerRow);
+
       grid.appendChild(card);
     });
 
     updateQueueLotReadout();
   }
 
-  let alertAlreadyPlayed = false;
-
-  function DisplayAlert(alert) {
-    const banner = document.getElementById("queue-alert-banner");
-    const badge = document.getElementById("ticket-badge");
-    const claimBtn = document.getElementById("claim-space-btn");
-    const simBtn = document.getElementById("simulate-open-btn");
-
-    if (alert) {
-      banner.classList.remove("hidden");
-      banner.classList.add("live-pulse");
-      badge.textContent = "Space available";
-      badge.className = "status-pill green";
-      document.getElementById("stat-ready").textContent = "1";
-      document.getElementById("ticket-subtext").textContent =
-        "Open spots now exceed your request! Claim your space below.";
-      claimBtn.classList.remove("hidden");
-      simBtn.classList.add("hidden");
-
-      if (!alertAlreadyPlayed) {
-        playSound("alert");
-        alertAlreadyPlayed = true;
-      }
-    } else {
-      alertAlreadyPlayed = false;
-      banner.classList.add("hidden");
-      banner.classList.remove("live-pulse");
-      badge.textContent = "Queue · Live Monitoring";
-      badge.className = "status-pill gold";
-      document.getElementById("stat-ready").textContent = "0";
-      document.getElementById("ticket-subtext").textContent =
-        "Session active: monitoring live campus traffic every 2.5 seconds...";
-      claimBtn.classList.add("hidden");
-      simBtn.classList.remove("hidden");
-    }
-  }
-
-  reservationForm.onsubmit = (e) => {
-    e.preventDefault();
-    const lotId = document.getElementById("lot-select").value;
-    const date = document.getElementById("arrival-date").value;
-    const time = document.getElementById("arrival-time").value;
-    const plate = document.getElementById("license-plate").value;
-
-    const confirmed = processor.ParkingLotInfo(lotId);
-    const feedback = document.getElementById("reservation-feedback");
-    const lotObj = db.parkingLots.find((l) => l.id === lotId);
-
-    if (confirmed) {
-      playSound("success");
-      db.addReservation({
-        id: "CG-" + Math.floor(1000 + Math.random() * 9000),
-        userId: user.id,
-        lotId: lotObj.id,
-        lotCode: lotObj.code,
-        lotName: lotObj.name,
-        date: date,
-        time: time,
-        plate: plate
-      });
-
-      feedback.style.color = "#2ecc71";
-      feedback.textContent = "Reservation confirmed for " + lotObj.name + " (" + date + " · " + time + ").";
-
-      renderReservations();
-      renderParkingLots();
-    } else {
-      playSound("error");
-      feedback.style.color = "#e74c3c";
-      feedback.textContent = lotObj.name + " is currently full! Use the Lot Queue panel to receive an alert when spots open.";
-      document.getElementById("queue-lot-select").value = lotId;
-      updateQueueLotReadout();
-    }
-  };
-
-  queueForm.onsubmit = (e) => {
-    e.preventDefault();
-    playSound("queue");
-    const lotId = document.getElementById("queue-lot-select").value;
-    const request = parseInt(document.getElementById("spot-request").value, 10);
-    const lotObj = db.parkingLots.find((l) => l.id === lotId);
-
-    alertAlreadyPlayed = false;
-    activeQueue = { lotId, request };
-    document.getElementById("stat-queue").textContent = "1";
-
-    const ticketBox = document.getElementById("active-ticket-box");
-    ticketBox.classList.remove("hidden");
-    document.getElementById("ticket-lot-title").textContent = lotObj.name;
-    document.getElementById("ticket-details").textContent = "Monitoring for > " + request + " open spot(s) · Active Session";
-
-    const alertTriggered = processor.LotQueue(lotId, request);
-    DisplayAlert(alertTriggered);
-  };
-
-  document.getElementById("queue-lot-select").onchange = () => {
-    playSound("click");
-    updateQueueLotReadout();
-  };
-
-  document.getElementById("simulate-open-btn").onclick = () => {
-    if (!activeQueue) return;
-    db.simulateSpotsOpening(activeQueue.lotId, activeQueue.request + 2);
-    renderParkingLots();
-    const alertTriggered = processor.LotQueue(activeQueue.lotId, activeQueue.request);
-    DisplayAlert(alertTriggered);
-  };
-
-  document.getElementById("claim-space-btn").onclick = () => {
-    if (!activeQueue) return;
-    const lotId = activeQueue.lotId;
-    activeQueue = null;
-    document.getElementById("stat-queue").textContent = "0";
-    document.getElementById("stat-ready").textContent = "0";
-    document.getElementById("queue-alert-banner").classList.add("hidden");
+let alertAlreadyPlayed = false;
+function DisplayAlert(alert) {
+const banner = document.getElementById("queue-alert-banner");
+const badge = document.getElementById("ticket-badge");
+const claimBtn = document.getElementById("claim-space-btn");
+const simBtn = document.getElementById("simulate-open-btn");
+if (alert) {
+banner.classList.remove("hidden");
+banner.classList.add("live-pulse");
+badge.textContent = "Space available";
+badge.className = "status-pill green";
+document.getElementById("stat-ready").textContent = "1";
+document.getElementById("ticket-subtext").textContent =
+"Open spots now exceed your request! Claim your space below.";
+claimBtn.classList.remove("hidden");
+simBtn.classList.add("hidden");
+if (!alertAlreadyPlayed) {
+playSound("alert");
+alertAlreadyPlayed = true;
+}
+} else {
+alertAlreadyPlayed = false;
+banner.classList.add("hidden");
+banner.classList.remove("live-pulse");
+badge.textContent = "Queue · Live Monitoring";
+badge.className = "status-pill gold";
+document.getElementById("stat-ready").textContent = "0";
+document.getElementById("ticket-subtext").textContent =
+"Session active: monitoring live campus traffic every 2.5 seconds...";
+claimBtn.classList.add("hidden");
+simBtn.classList.remove("hidden");
+}
+}
+reservationForm.onsubmit = (e) => {
+e.preventDefault();
+const lotId = document.getElementById("lot-select").value;
+const date = document.getElementById("arrival-date").value;
+const time = document.getElementById("arrival-time").value;
+const feedback = document.getElementById("reservation-feedback");
+const lotObj = db.parkingLots.find((l) => l.id === lotId);
+const check = processor.ParkingLotInfo(lotId, activeUser.id);
+if (check.ok) {
+const ticketNumber = "CG-" + Math.floor(1000 + Math.random() * 9000);
+db.addReservation({
+id: ticketNumber,
+userId: activeUser.id,
+lotId: lotObj.id,
+lotCode: lotObj.code,
+lotName: lotObj.name,
+date: date,
+time: time
+});
+playSound("success");
+feedback.style.color = "#2ecc71";
+feedback.textContent = "Reservation confirmed! Ticket #" + ticketNumber + " issued for " + lotObj.name + " (" + date + " · " + time + ").";
+renderReservations();
+renderParkingLots();
+} else if (check.reason === "Full") {
+playSound("error");
+feedback.style.color = "#e74c3c";
+feedback.textContent = lotObj.name + " is currently full! Use the Lot Queue panel to receive an alert when spots open.";
+document.getElementById("queue-lot-select").value = lotId;
+updateQueueLotReadout();
+} else {
+playSound("error");
+feedback.style.color = "#f2c94c";
+feedback.textContent = check.reason;
+}
+};
+queueForm.onsubmit = (e) => {
+e.preventDefault();
+playSound("queue");
+const lotId = document.getElementById("queue-lot-select").value;
+const request = parseInt(document.getElementById("spot-request").value, 10);
+const lotObj = db.parkingLots.find((l) => l.id === lotId);
+alertAlreadyPlayed = false;
+activeQueue = { lotId, request };
+document.getElementById("stat-queue").textContent = "1";
+const ticketBox = document.getElementById("active-ticket-box");
+ticketBox.classList.remove("hidden");
+document.getElementById("ticket-lot-title").textContent = lotObj.name;
+document.getElementById("ticket-details").textContent = "Monitoring for > " + request + " open spot(s) · Active Session";
+const alertTriggered = processor.LotQueue(lotId, request);
+DisplayAlert(alertTriggered);
+};
+document.getElementById("queue-lot-select").onchange = () => {
+playSound("click");
+updateQueueLotReadout();
+};
+document.getElementById("simulate-open-btn").onclick = () => {
+if (!activeQueue) return;
+db.simulateSpotsOpening(activeQueue.lotId, activeQueue.request + 2);
+renderParkingLots();
+const alertTriggered = processor.LotQueue(activeQueue.lotId, activeQueue.request);
+DisplayAlert(alertTriggered);
+};
+document.getElementById("claim-space-btn").onclick = () => {
+if (!activeQueue) return;
+const lotId = activeQueue.lotId;
+activeQueue = null;
+document.getElementById("stat-queue").textContent = "0";
+document.getElementById("stat-ready").textContent = "0";
+document.getElementById("queue-alert-banner").classList.add("hidden");
 document.getElementById("queue-alert-banner").classList.remove("live-pulse");
 document.getElementById("active-ticket-box").classList.add("hidden");
 document.getElementById("lot-select").value = lotId;

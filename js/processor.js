@@ -1,35 +1,50 @@
 /**
  * PROCESSOR TIER (Control Layer)
- * Handles validation, credential matching, app routing, and queue threshold checks.
+ * Handles validation, SU ID checks, credential matching, app routing, and reservation/queue rules.
  */
 class CampusProcessor {
   constructor(database) {
     this.db = database;
   }
 
-  // UML Method: makeAccount(id: String, pwd: String): boolean
-  makeAccount(id, pwd, name) {
-    if (!id || !pwd) return false;
-    return this.db.StoreCred(id, pwd, name);
+  validateSuId(suId) {
+    return /^U\d{8}$/i.test(suId.trim());
   }
 
-  // UML Method: Verify(id: String, pwd: String): { access: boolean, user: object }
+  makeAccount(id, pwd, name, suId) {
+    if (!id || !pwd || !suId) {
+      return { ok: false, reason: "All fields are required." };
+    }
+    if (!this.validateSuId(suId)) {
+      return { ok: false, reason: "Invalid SU ID format. Must be 'U' followed by 8 digits (e.g., U00123456)." };
+    }
+    if (this.db.GetCred(id).user) {
+      return { ok: false, reason: "That university email is already registered." };
+    }
+    if (this.db.isSuIdTaken(suId)) {
+      return { ok: false, reason: "That SU Student ID (" + suId.toUpperCase() + ") is already registered." };
+    }
+
+    const stored = this.db.StoreCred(id, pwd, name, suId);
+    return stored
+      ? { ok: true, reason: "Account created!" }
+      : { ok: false, reason: "Could not save account." };
+  }
+
   Verify(id, pwd) {
     const record = this.db.GetCred(id);
     const access = this.Match(id, pwd, record.idverify, record.pwdverify, record.user);
-    return { access, user: access ? record.user : null };
+    return { access: access, user: access ? record.user : null };
   }
 
-  // UML Method: Match(id, pwd, idverify, pwdverify): boolean
   Match(id, pwd, idverify, pwdverify, userObj) {
     if (!userObj) return false;
     const idMatches =
       id.trim().toLowerCase() === idverify.toLowerCase() ||
-      id.trim() === userObj.altId;
+      (userObj.altId && id.trim().toUpperCase() === userObj.altId.toUpperCase());
     return idMatches && pwd === pwdverify;
   }
 
-  // UML Method: AppDisplay(appchoice: String): { status: string, appView: string }
   AppDisplay(appchoice) {
     const appData = this.db.AppData(appchoice);
     if (!appData) {
@@ -38,22 +53,24 @@ class CampusProcessor {
     if (appData.status === "coming_soon") {
       return {
         status: "coming_soon",
-        appView: `${appData.name} is scheduled for a future update.`
+        appView: appData.name + " is scheduled for a future update."
       };
     }
     return { status: "ready", appView: appData.name };
   }
 
-  // UML Method: ParkingLotInfo(lots: String): boolean
-  ParkingLotInfo(lotId) {
-    return this.db.Availability(lotId);
+  ParkingLotInfo(lotId, userId) {
+    if (this.db.hasActiveReservation(userId)) {
+      return { ok: false, reason: "Limit Reached: You already have an active reservation. Release your current spot before booking another lot." };
+    }
+    const available = this.db.Availability(lotId);
+    return available
+      ? { ok: true, reason: "Confirmed" }
+      : { ok: false, reason: "Full" };
   }
 
-  // UML Method: LotQueue(lotId: String, request: int): boolean
-  // Evaluates Alert: boolean = lots > request
   LotQueue(lotId, request) {
     const openLots = this.db.GetAvailability(lotId);
-    const alert = openLots > parseInt(request, 10);
-    return alert;
+    return openLots > parseInt(request, 10);
   }
 }

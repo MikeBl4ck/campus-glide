@@ -7,7 +7,7 @@ class CampusDatabase {
     const defaultUsers = [
       {
         id: "michael@subr.edu",
-        altId: "20240482",
+        altId: "U20240482",
         pwd: "password123",
         name: "Michael Black"
       }
@@ -51,17 +51,30 @@ class CampusDatabase {
   }
 
   resetDemoAccounts() {
-    this.users = this.users.filter((u) => u.id === "michael@subr.edu");
+    this.users = [
+      {
+        id: "michael@subr.edu",
+        altId: "U20240482",
+        pwd: "password123",
+        name: "Michael Black"
+      }
+    ];
     this.save();
   }
 
-  StoreCred(id, pwd, name = "Jaguar Student") {
-    const exists = this.users.some((u) => u.id.toLowerCase() === id.toLowerCase());
-    if (exists) return false;
+  isSuIdTaken(suId) {
+    return this.users.some((u) => u.altId && u.altId.toUpperCase() === suId.trim().toUpperCase());
+  }
+
+  StoreCred(id, pwd, name = "Jaguar Student", suId = "") {
+    const emailExists = this.users.some((u) => u.id.toLowerCase() === id.trim().toLowerCase());
+    if (emailExists || this.isSuIdTaken(suId)) {
+      return false;
+    }
 
     this.users.push({
       id: id.trim(),
-      altId: String(Math.floor(20240000 + Math.random() * 9999)),
+      altId: suId.trim().toUpperCase(),
       pwd: pwd,
       name: name.trim() || "Jaguar Student"
     });
@@ -73,7 +86,7 @@ class CampusDatabase {
     const found = this.users.find(
       (u) =>
         u.id.toLowerCase() === id.trim().toLowerCase() ||
-        u.altId === id.trim()
+        (u.altId && u.altId.toUpperCase() === id.trim().toUpperCase())
     );
     if (!found) return { idverify: "", pwdverify: "", user: null };
     return { idverify: found.id, pwdverify: found.pwd, user: found };
@@ -81,6 +94,10 @@ class CampusDatabase {
 
   AppData(appchoice) {
     return this.apps[appchoice] || null;
+  }
+
+  hasActiveReservation(userId) {
+    return this.reservations.some((r) => r.userId === userId);
   }
 
   Availability(lotId) {
@@ -100,8 +117,10 @@ class CampusDatabase {
   }
 
   addReservation(resObj) {
+    if (this.hasActiveReservation(resObj.userId)) return false;
     this.reservations.push(resObj);
     this.save();
+    return true;
   }
 
   removeReservation(resId) {
@@ -132,13 +151,10 @@ class CampusDatabase {
         }
         return;
       }
-
-      // Guaranteed visible change: -2, -1, +1, or +2 cars every cycle (never 0)
       const shifts = [-2, -1, 1, 2];
       const delta = shifts[Math.floor(Math.random() * shifts.length)];
       lot.occupied = Math.max(0, Math.min(lot.capacity, lot.occupied + delta));
     });
-
     this.save();
   }
 }

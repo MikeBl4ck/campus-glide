@@ -13,14 +13,14 @@
       <div class="nav-brand">
         <a href="dashboard.html" class="secondary-btn small" style="text-decoration:none;">← Campus Glide</a>
         <div>
-          <strong>Parking Portal</strong>
+          <strong>Campus Glide</strong>
           <span>SOUTHERN UNIVERSITY · PARKING PORTAL</span>
         </div>
       </div>
 
       <div class="nav-actions">
-        <button id="theme-toggle" type="button" class="pill-btn">☀ Theme</button>
-        <span id="glide-user-info" class="subtitle">Michael Black · SU-ID: 20240482</span>
+        <button id="theme-toggle" type="button" class="pill-btn">☀ Light</button>
+        <span id="glide-user-info" class="subtitle">Michael Black · SU-ID: U20240482</span>
         <button id="logout-btn" type="button" class="secondary-btn small">Sign Out</button>
       </div>
     </header>
@@ -34,7 +34,7 @@
         <div>
           <span class="eyebrow">PLAN AHEAD. PARK EASIER.</span>
           <h1>Your space on campus</h1>
-          <p class="subtitle">Reserve a parking space or join a full lot's queue to receive an in-app alert when spots open.</p>
+          <p class="subtitle">Reserve one campus parking space or join a full lot's queue to receive an in-app alert when spots open.</p>
         </div>
         <div class="stats-row">
           <div class="stat-item">
@@ -56,7 +56,7 @@
         <!-- Left: Parking Lot Reservation -->
         <div class="card-box">
           <h3>Reserve a parking window</h3>
-          <p class="subtitle">Select a lot to verify real-time availability and secure your spot.</p>
+          <p class="subtitle">Select a lot to verify real-time availability and generate your reservation ticket (limit 1 lot per user).</p>
 
           <form id="reservation-form" class="stacked-form">
             <label for="lot-select">Parking Lot</label>
@@ -85,10 +85,7 @@
               </div>
             </div>
 
-            <label for="license-plate">License Plate</label>
-            <input type="text" id="license-plate" value="LAB 4921" placeholder="e.g. LAB 4921" required />
-
-            <button type="submit" class="primary-btn">Check & Reserve Space</button>
+            <button type="submit" id="reserve-submit-btn" class="primary-btn">Check & Reserve Space</button>
           </form>
           <p id="reservation-feedback" class="feedback-msg"></p>
         </div>
@@ -101,13 +98,15 @@
           <form id="queue-form" class="stacked-form">
             <label for="queue-lot-select">Target Lot to Monitor</label>
             <select id="queue-lot-select">
-              <option value="Lot D" selected>Lot D — Health Sciences (0 open / Full)</option>
+              <option value="Lot D" selected>Lot D — Health Sciences (Full Demo Lot)</option>
               <option value="Lot B">Lot B — Smith Hall</option>
               <option value="Lot A">Lot A — Administration</option>
               <option value="Lot C">Lot C — Stadium</option>
+              <option value="Lot E">Lot E — Student Union</option>
+              <option value="Lot F">Lot F — Visitor Center</option>
             </select>
 
-            <!-- Live Percentage, Capacity & Occupied Readout (Matches Manual Step 2) -->
+            <!-- Live Percentage, Capacity & Occupied Readout -->
             <div id="queue-lot-metrics" class="queue-metrics-box">
               <div class="lot-metrics" style="margin-bottom: 0.35rem;">
                 <span id="q-open-text">0 open spots</span>
@@ -130,11 +129,11 @@
 
           <div id="active-ticket-box" class="ticket-box hidden">
             <div class="ticket-header">
-              <strong id="ticket-lot-title">Lot B — Smith Hall</strong>
-              <span id="ticket-badge" class="status-pill gold">Queue · Position 1</span>
+              <strong id="ticket-lot-title">Lot D — Health Sciences</strong>
+              <span id="ticket-badge" class="status-pill gold">Queue · Live Monitoring</span>
             </div>
-            <p id="ticket-details" class="subtitle">Dec 1, 2026 · 9:00 AM · Plate: LAB 4921</p>
-            <p id="ticket-subtext" class="small-note">Keep your browser session active. An alert will appear when open spots exceed your request.</p>
+            <p id="ticket-details" class="subtitle">Monitoring for > 1 open spot(s) · Active Session</p>
+            <p id="ticket-subtext" class="small-note">Session active: monitoring live campus traffic every 2.5 seconds...</p>
 
             <div class="ticket-actions">
               <button id="simulate-open-btn" type="button" class="secondary-btn small">Demo: Simulate Space Opening</button>
@@ -150,12 +149,12 @@
         <div class="section-header" style="margin-bottom: 0.75rem;">
           <div>
             <h3>My Active Reservations</h3>
-            <p class="subtitle">Your confirmed parking spots for upcoming campus arrival windows.</p>
+            <p class="subtitle">Your confirmed parking ticket for your upcoming campus arrival window (1 active lot limit).</p>
           </div>
-          <span id="reservations-count-pill" class="status-pill green">0 Active</span>
+          <span id="reservations-count-pill" class="status-pill green">0 / 1 Active</span>
         </div>
         <div id="my-reservations-list" class="reservations-list">
-          <p class="subtitle" style="font-style: italic;">No parking spaces reserved yet. Select a lot above to reserve a spot.</p>
+          <p class="subtitle" style="font-style: italic;">No parking spaces reserved yet. Select a lot above to reserve a spot (limit 1 lot per user).</p>
         </div>
       </div>
 

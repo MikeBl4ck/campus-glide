@@ -23,7 +23,7 @@ _Built for Southern University and A&M College · Fall 2026_
 ## ✨ Core Features
 
 - 🔐 **Account Registration & Authentication**: Create personal student demo accounts or sign in with credential verification (`michael@subr.edu` / `password123`) backed by `localStorage` persistence.
-- 🧭 **SU-Hub App Launcher**: A unified student dashboard featuring **Parking Portal** alongside roadmap previews for upcoming university modules (_My Schedule_, _Health Portal_, _Financial Aid_, _Jaguar Learn_, and _SU Library_).
+- 🧭 **Campus Glide App Launcher**: A unified student dashboard featuring **Parking Portal** alongside roadmap previews for upcoming university modules (_My Schedule_, _Health Portal_, _Financial Aid_, _Jaguar Learn_, and _SU Library_).
 - 🅿️ **Real-Time Parking Lot Reservations**: Check live capacity across six campus lots (`A1`–`F6`), filter by permit type, reserve arrival windows, and manage active spots in **My Active Reservations**.
 - 🔔 **Automated Lot Queue & Live Alerts**: Enter the exact number of spots needed for a full lot. Active sessions poll live simulated campus traffic every 2.5 seconds and trigger a pulsing visual banner and Web Audio chime as soon as open spots exceed your request (`openLots > request`).
 - 🎨 **Adaptive Dark & Light Themes**: Seamless theme switching synced across every page (`index.html`, `dashboard.html`, and `glide.html`).
@@ -35,7 +35,7 @@ _Built for Southern University and A&M College · Fall 2026_
 ```text
 campus-glide/
 ├── index.html          # Boundary Layer: Login & Account Registration Screen
-├── dashboard.html      # Boundary Layer: SU-Hub Centralized App Launcher
+├── dashboard.html      # Boundary Layer: Campus Glide Centralized App Launcher
 ├── glide.html          # Boundary Layer: Parking Reservation & Lot Queue Portal
 ├── README.md           # Project Documentation
 ├── css/

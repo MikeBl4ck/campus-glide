@@ -55,6 +55,12 @@ body {
   color: #ffffff;
 }
 
+.auth-left .subtitle,
+.auth-left .auth-footer p,
+.auth-left .auth-footer span {
+  color: #e2e8f0;
+}
+
 .brand-header {
   display: flex;
   align-items: center;
@@ -78,6 +84,14 @@ body {
   width: 34px;
   height: 34px;
   font-size: 0.9rem;
+}
+
+.logo-badge.custom-crest {
+  background: transparent;
+  width: auto;
+  height: auto;
+  padding: 0;
+  filter: drop-shadow(0 4px 10px rgba(242, 201, 76, 0.25));
 }
 
 .hero-copy h1 {
@@ -108,8 +122,8 @@ body {
 }
 
 .pill-icon {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border-radius: 6px;
   background: rgba(242, 201, 76, 0.2);
   color: var(--accent-gold);
@@ -117,11 +131,11 @@ body {
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
 }
 
 .auth-right {
-  padding: 2.5rem 4rem;
+  padding: 4.5rem 4rem 2.5rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -135,7 +149,7 @@ body {
 }
 
 .form-wrapper {
-  max-width: 420px;
+  max-width: 440px;
   width: 100%;
   margin: 0 auto;
 }
@@ -159,7 +173,12 @@ label {
   margin-top: 1rem;
 }
 
+.form-split label {
+  margin-top: 0.85rem;
+}
+
 input[type="text"],
+input[type="email"],
 input[type="password"],
 input[type="date"],
 input[type="number"],
@@ -430,7 +449,6 @@ select:focus {
   color: var(--accent-blue);
   font-weight: 600;
 }
-
 /* ==================== CAMPUS GLIDE PORTAL ==================== */
 .alert-banner {
   background: rgba(124, 192, 245, 0.12);
@@ -440,6 +458,17 @@ select:focus {
   border-radius: 10px;
   margin-bottom: 1.5rem;
   font-weight: 600;
+}
+
+@keyframes alertPulse {
+  0% { box-shadow: 0 0 0 0 rgba(124, 192, 245, 0.45); }
+  70% { box-shadow: 0 0 0 12px rgba(124, 192, 245, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(124, 192, 245, 0); }
+}
+
+.alert-banner.live-pulse {
+  animation: alertPulse 1.8s infinite;
+  border-width: 2px;
 }
 
 .card-box {
@@ -486,6 +515,14 @@ select:focus {
   gap: 1rem;
 }
 
+.queue-metrics-box {
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  margin-top: 0.75rem;
+}
+
 .ticket-box {
   margin-top: 1.5rem;
   padding: 1.15rem;
@@ -529,40 +566,66 @@ select:focus {
   gap: 0.6rem;
   flex-wrap: wrap;
 }
-
-/* Campus Schematic */
+/* ==================== MY ACTIVE RESERVATIONS LIST ==================== */
+.reservations-list {
+display: flex;
+flex-direction: column;
+gap: 0.75rem;
+}
+.reservation-item {
+display: flex;
+justify-content: space-between;
+align-items: center;
+flex-wrap: wrap;
+gap: 1rem;
+padding: 1rem 1.25rem;
+border-radius: 10px;
+background: var(--bg-input);
+border: 1px solid var(--border-color);
+border-left: 4px solid var(--status-green);
+}
+.reservation-meta {
+display: flex;
+flex-direction: column;
+gap: 0.25rem;
+}
+.reservation-meta strong {
+font-size: 0.98rem;
+}
+.reservation-tags {
+display: flex;
+align-items: center;
+gap: 0.65rem;
+}
+/* ==================== CAMPUS SCHEMATIC ==================== */
 .section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1rem;
-  flex-wrap: wrap;
-  gap: 1rem;
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 1rem;
+flex-wrap: wrap;
+gap: 1rem;
 }
-
 .filter-pills {
-  display: flex;
-  gap: 0.5rem;
+display: flex;
+gap: 0.5rem;
 }
-
 .filter-btn {
-  padding: 0.35rem 0.85rem;
-  border-radius: 999px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-input);
-  color: var(--text-muted);
-  cursor: pointer;
-  font-size: 0.8rem;
+padding: 0.35rem 0.85rem;
+border-radius: 999px;
+border: 1px solid var(--border-color);
+background: var(--bg-input);
+color: var(--text-muted);
+cursor: pointer;
+font-size: 0.8rem;
 }
-
 .filter-btn.active {
-  background: var(--accent-blue);
-  color: #0a0d12;
-  font-weight: 700;
+background: var(--accent-blue);
+color: #0a0d12;
+font-weight: 700;
 }
-
 .schematic-map {
-  display: grid;
+display: grid;
 grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
 gap: 1rem;
 padding: 1.75rem;
@@ -570,7 +633,6 @@ border-radius: 12px;
 background: linear-gradient(180deg, #1b2230 0%, #131822 100%);
 border: 1px dashed var(--border-color);
 }
-
 .map-node {
 text-align: center;
 cursor: pointer;
@@ -589,7 +651,7 @@ color: #fff;
 .map-badge.green { background: var(--status-green); }
 .map-badge.amber { background: var(--status-amber); }
 .map-badge.red { background: var(--status-red); }
-/* Live Lot Capacity Progress Cards */
+/* ==================== LIVE LOT CAPACITY PROGRESS CARDS ==================== */
 .lots-grid {
 display: grid;
 grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -641,7 +703,48 @@ justify-content: space-between;
 font-size: 0.8rem;
 color: var(--text-muted);
 }
-
+/* ==================== TEAM BRAKE-THROUGH FOOTER ==================== */
+.team-footer {
+margin-top: 3rem;
+padding: 1.5rem 2.5rem;
+border-top: 1px solid var(--border-color);
+background: var(--bg-card);
+}
+.footer-content {
+max-width: 1150px;
+margin: 0 auto;
+display: flex;
+justify-content: space-between;
+align-items: center;
+flex-wrap: wrap;
+gap: 1rem;
+}
+.team-brand {
+display: flex;
+align-items: center;
+gap: 0.75rem;
+}
+.team-pill {
+background: rgba(242, 201, 76, 0.15);
+color: var(--accent-gold);
+border: 1px solid rgba(242, 201, 76, 0.4);
+padding: 0.25rem 0.65rem;
+border-radius: 999px;
+font-size: 0.75rem;
+font-weight: 800;
+letter-spacing: 0.06em;
+}
+.team-members {
+display: flex;
+align-items: center;
+flex-wrap: wrap;
+gap: 0.65rem;
+font-size: 0.85rem;
+color: var(--text-muted);
+}
+.team-members strong {
+color: var(--text-main);
+}
 @media (max-width: 850px) {
 .auth-container,
 .two-col-grid {
@@ -652,121 +755,78 @@ display: none;
 }
 }
 
-/* ==================== TEAM BRAKE-THROUGH FOOTER ==================== */
-.team-footer {
-  margin-top: 3rem;
-  padding: 1.5rem 2.5rem;
-  border-top: 1px solid var(--border-color);
-  background: var(--bg-card);
+/* ==================== BREATHING ROOM & TYPOGRAPHY POLISH ==================== */
+body {
+  line-height: 1.55;
+  letter-spacing: 0.01em;
 }
 
-.footer-content {
-  max-width: 1150px;
-  margin: 0 auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem;
+.card-box {
+  padding: 1.85rem;
+  margin-bottom: 1.75rem;
 }
 
-.team-brand {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
+.card-box h3 {
+  margin-bottom: 0.45rem;
+  font-size: 1.2rem;
 }
 
-.team-pill {
-  background: rgba(242, 201, 76, 0.15);
-  color: var(--accent-gold);
-  border: 1px solid rgba(242, 201, 76, 0.4);
-  padding: 0.25rem 0.65rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+.card-box > .subtitle {
+  margin-bottom: 1.25rem;
+  line-height: 1.5;
 }
 
-.team-members {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-  font-size: 0.85rem;
-  color: var(--text-muted);
+label {
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
 }
 
-.team-members strong {
-  color: var(--text-main);
+.form-split {
+  gap: 1.25rem;
 }
 
-.logo-badge.custom-crest {
-  background: transparent;
-  width: auto;
-  height: auto;
-  padding: 0;
-  filter: drop-shadow(0 4px 10px rgba(242, 201, 76, 0.25));
-}
-
-/* Keep left-panel text bright and readable in both light and dark modes */
-.auth-left .subtitle,
-.auth-left .auth-footer p,
-.auth-left .auth-footer span {
-  color: #e2e8f0;
-}
-
-/* ==================== LIVE QUEUE METRICS & ALERT PULSE ==================== */
 .queue-metrics-box {
-  background: var(--bg-input);
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  padding: 0.85rem 1rem;
-  margin-top: 0.75rem;
+  padding: 1rem 1.2rem;
+  margin-top: 1.15rem;
+  margin-bottom: 0.35rem;
 }
 
-@keyframes alertPulse {
-  0% { box-shadow: 0 0 0 0 rgba(124, 192, 245, 0.45); }
-  70% { box-shadow: 0 0 0 12px rgba(124, 192, 245, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(124, 192, 245, 0); }
+.lot-card {
+  padding: 1.5rem;
 }
 
-.alert-banner.live-pulse {
-  animation: alertPulse 1.8s infinite;
-  border-width: 2px;
+.lot-card-top {
+  margin-bottom: 1.25rem;
 }
 
-/* ==================== MY ACTIVE RESERVATIONS LIST ==================== */
-.reservations-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+.lot-card-top strong {
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+.lot-metrics {
+  margin-bottom: 0.65rem;
+}
+
+.progress-track {
+  margin-bottom: 0.85rem;
+}
+
+.schematic-map {
+  padding: 2rem;
+  gap: 1.35rem;
+}
+
+.map-node strong {
+  display: block;
+  margin-top: 0.45rem;
+  margin-bottom: 0.15rem;
 }
 
 .reservation-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem;
-  padding: 1rem 1.25rem;
-  border-radius: 10px;
-  background: var(--bg-input);
-  border: 1px solid var(--border-color);
-  border-left: 4px solid var(--status-green);
+  padding: 1.2rem 1.4rem;
 }
 
 .reservation-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.reservation-meta strong {
-  font-size: 0.98rem;
-}
-
-.reservation-tags {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
+  gap: 0.4rem;
 }
